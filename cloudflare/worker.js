@@ -129,7 +129,7 @@ export default {
       }
 
       const apiHeaders = {
-        "X-Api-Key": env.METIS_API_KEY,
+        "Authorization": `Bearer ${env.METIS_API_KEY}`,
         "Content-Type": "application/json",
         Accept: "application/json",
       };
@@ -142,7 +142,7 @@ export default {
           // Match Metis's published create-session example, including optional fields.
           body: JSON.stringify({
             botId: BOT_ID,
-            user: { id: crypto.randomUUID(), name: "_" },
+            user: null,
             initialMessages: [],
           }),
         });
