@@ -42,14 +42,21 @@ async function readUpstream(response) {
 
 async function fetchMetisWithRetry(url, options, attempts = 3) {
   let response;
+  let lastError;
   for (let attempt = 0; attempt < attempts; attempt++) {
-    response = await fetch(url, options);
-    if (![522, 502, 503, 504].includes(response.status) || attempt === attempts - 1) {
-      return response;
+    try {
+      response = await fetch(url, options);
+      if (![522, 502, 503, 504].includes(response.status) || attempt === attempts - 1) {
+        return response;
+      }
+    } catch (error) {
+      lastError = error;
+      if (attempt === attempts - 1) throw error;
     }
-    // Retry transient gateway/upstream failures with a short backoff.
-    await new Promise((resolve) => setTimeout(resolve, 700 * (attempt + 1)));
+    // Retry only transient connection/gateway failures, with a short backoff.
+    await new Promise((resolve) => setTimeout(resolve, 800 * (attempt + 1)));
   }
+  if (lastError) throw lastError;
   return response;
 }
 
@@ -79,6 +86,15 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     const headers = corsHeaders(origin);
+
+    // A safe health check: confirms the deployed Worker is running without exposing secrets.
+    if (request.method === "GET" && new URL(request.url).pathname === "/health") {
+      return json({
+        worker: "ok",
+        secretConfigured: Boolean(env.METIS_API_KEY),
+        botConfigured: Boolean(BOT_ID),
+      }, 200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+    }
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers });
@@ -123,7 +139,8 @@ export default {
         const sessionResponse = await fetchMetisWithRetry("https://api.metisai.ir/api/v1/chat/session", {
           method: "POST",
           headers: apiHeaders,
-          body: JSON.stringify({ botId: BOT_ID }),
+          // Match Metis's published create-session example, including optional fields.
+          body: JSON.stringify({ botId: BOT_ID, user: null, initialMessages: [] }),
         });
         const upstream = await readUpstream(sessionResponse);
         if (!sessionResponse.ok || !upstream.data?.id) {
