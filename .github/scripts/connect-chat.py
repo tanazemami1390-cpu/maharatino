@@ -24,7 +24,16 @@ replacement = r'''function Chat() {
         body: JSON.stringify({ message: next, sessionId }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "ارتباط با همیار برقرار نشد.");
+      if (!response.ok) {
+        const diagnostic = [
+          data.error || "ارتباط با همیار برقرار نشد.",
+          data.stage ? "مرحله: " + data.stage : "",
+          data.upstreamStatus ? "کد متیس: " + data.upstreamStatus : "",
+          data.detail ? "جزئیات: " + data.detail : "",
+          data.responseFields ? "فیلدهای پاسخ: " + data.responseFields.join(", ") : "",
+        ].filter(Boolean).join("\\n");
+        throw new Error(diagnostic);
+      }
       if (data.sessionId) {
         setSessionId(data.sessionId);
         localStorage.setItem("maharatino_chat_session", data.sessionId);
