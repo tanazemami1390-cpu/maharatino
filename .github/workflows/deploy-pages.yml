@@ -20,50 +20,36 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-
       - name: Restore Figma Make source archive
         run: |
           mkdir -p app
           cat .github/archive-parts/*.b64 | base64 --decode > /tmp/maharatino-source.tar.xz
           tar -xJf /tmp/maharatino-source.tar.xz -C app
-
-      - name: Inspect chat implementation
+      - name: Inspect chat handler
         run: |
-          echo "=== SOURCE FILES ==="
-          find app -maxdepth 4 -type f | sort | head -250
-          echo "=== CHAT RESPONSE MATCHES ==="
-          grep -RniE "برای یک پرامپت دقیق|دوست داری باهم یک نمونه|پرامپت دقیق" app --exclude-dir=node_modules --exclude-dir=dist || true
-          echo "=== CHAT API REFERENCES ==="
-          grep -RniE "chat/session|fetch\(|axios|sendMessage|chatbot|chat-bot" app/src app 2>/dev/null --exclude-dir=node_modules --exclude-dir=dist | head -250 || true
-
+          sed -n '465,525p' app/src/App.tsx
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
         with:
           version: 10
-
       - name: Install dependencies
         working-directory: app
         run: pnpm install --frozen-lockfile
-
       - name: Build website
         working-directory: app
         env:
           FIGMA_PUBLIC_URL: /maharatino
         run: pnpm build
-
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: app/dist
-
   deploy:
     environment:
       name: github-pages
