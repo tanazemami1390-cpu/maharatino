@@ -129,7 +129,7 @@ export default {
       }
 
       const apiHeaders = {
-        Authorization: `Bearer ${env.METIS_API_KEY}`,
+        "X-Api-Key": env.METIS_API_KEY,
         "Content-Type": "application/json",
         Accept: "application/json",
       };
@@ -140,7 +140,11 @@ export default {
           method: "POST",
           headers: apiHeaders,
           // Match Metis's published create-session example, including optional fields.
-          body: JSON.stringify({ botId: BOT_ID, user: null, initialMessages: [] }),
+          body: JSON.stringify({
+            botId: BOT_ID,
+            user: { id: crypto.randomUUID(), name: "_" },
+            initialMessages: [],
+          }),
         });
         const upstream = await readUpstream(sessionResponse);
         if (!sessionResponse.ok || !upstream.data?.id) {
