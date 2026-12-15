@@ -40,6 +40,19 @@ async function readUpstream(response) {
   return { raw, data };
 }
 
+async function fetchMetisWithRetry(url, options, attempts = 3) {
+  let response;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    response = await fetch(url, options);
+    if (![522, 502, 503, 504].includes(response.status) || attempt === attempts - 1) {
+      return response;
+    }
+    // Retry transient gateway/upstream failures with a short backoff.
+    await new Promise((resolve) => setTimeout(resolve, 700 * (attempt + 1)));
+  }
+  return response;
+}
+
 function extractReply(data) {
   const candidates = [
     data?.content,
@@ -107,7 +120,7 @@ export default {
 
       if (!sessionId) {
         stage = "create_session";
-        const sessionResponse = await fetch("https://api.metisai.ir/api/v1/chat/session", {
+        const sessionResponse = await fetchMetisWithRetry("https://api.metisai.ir/api/v1/chat/session", {
           method: "POST",
           headers: apiHeaders,
           body: JSON.stringify({ botId: BOT_ID }),
