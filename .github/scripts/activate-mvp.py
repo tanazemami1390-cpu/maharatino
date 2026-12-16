@@ -49,12 +49,6 @@ replace_once(
     "Auth demo disclosure",
 )
 replace_once(
-    '{signup ? "ساخت حساب و شروع" : "ورود به مهارتینو"}',
-    '{signup ? "ساخت حساب آزمایشی" : "ورود"}',
-    "Auth button label",
-)
-
-replace_once(
     'function Lesson({ go }: { go: (page: Page) => void }) {\n  const [completed, setCompleted] = useState(false);\n  const [answer, setAnswer] = useState("");',
     'function Lesson({ go }: { go: (page: Page) => void }) {\n  const [completed, setCompleted] = useState(() => localStorage.getItem("maharatino_lesson_3_done") === "true");\n  const [answer, setAnswer] = useState("");\n  const [feedback, setFeedback] = useState("");\n  const submitPractice = () => {\n    if (!answer.trim()) { setFeedback("اول پاسخ تمرینت را بنویس."); return; }\n    localStorage.setItem("maharatino_practice_answer", answer.trim());\n    setFeedback("پاسخت در همین مرورگر ذخیره شد. برای دریافت بازخورد هوشمند، از بخش همیار مهارتینو استفاده کن.");\n  };',
     "Lesson local progress and practice",
