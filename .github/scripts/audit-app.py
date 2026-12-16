@@ -62,3 +62,12 @@ if app_file.exists():
         print(f"=== App.tsx lines {start}-{end} ===")
         for number in range(start, min(end, len(lines)) + 1):
             print(f"{number}: {lines[number - 1]}")
+
+# Temporary diagnostics for the previous-lesson navigation issue.
+for p in files:
+    lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+    for i, line in enumerate(lines):
+        if any(term in line for term in ("درس قبلی", "ادامه یادگیری", "ادامه مسیر")):
+            print(f"=== NAV DIAGNOSTIC {p.relative_to(root)}:{i+1} ===")
+            for j in range(max(0, i-8), min(len(lines), i+10)):
+                print(f"{j+1}: {lines[j]}")
