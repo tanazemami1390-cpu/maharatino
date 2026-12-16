@@ -124,13 +124,11 @@ source = source.replace("ورود سریع به نسخه آزمایشی مهار
 
 
 
-# Temporary diagnostics: identify the actual sidebar lock implementation.
-print("=== NAVIGATION LOCK DIAGNOSTICS ===")
-for line_no, line in enumerate(source.splitlines(), 1):
-    low = line.lower()
-    if any(term in low for term in ("mentoring", "lockedfeature", "islocked", "locked", "قفل", "plan !==", "plan ===")):
-        print(f"NAVDIAG {line_no}: {line[:500]}")
-print("=== END NAVIGATION LOCK DIAGNOSTICS ===")
+replace_once(
+    '              {(item.id === "chat" && plan === "bronze") || (item.id === "mentoring" && plan !== "gold") ? <Icon name="lock" size={14} /> : null}',
+    '',
+    "Remove plan-lock icon from demo navigation",
+)
 
 path.write_text(source, encoding="utf-8")
 print("Maharatino MVP behavior patch applied.")
