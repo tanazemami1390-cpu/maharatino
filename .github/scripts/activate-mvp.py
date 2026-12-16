@@ -77,13 +77,13 @@ replace_once(
 
 
 replace_once(
-    '    if (page === "chat") return plan === "bronze" ? <LockedFeature type="chat" go={go} /> : <Chat />;\\n    if (page === "mentoring") return plan !== "gold" ? <LockedFeature type="mentoring" go={go} /> : <Mentoring />;',
-    '    if (page === "chat") return <Chat />;\\n    if (page === "mentoring") return <Mentoring />;',
+    '    if (page === "chat") return plan === "bronze" ? <LockedFeature type="chat" go={go} /> : <Chat />;\n    if (page === "mentoring") return plan !== "gold" ? <LockedFeature type="mentoring" go={go} /> : <Mentoring />;',
+    '    if (page === "chat") return <Chat />;\n    if (page === "mentoring") return <Mentoring />;',
     "Unlock all sections for teacher demo",
 )
 replace_once(
-    '    <Shell page={page} setPage={setPage} plan={plan} onLogout={() => setPage("auth")}>\\n      {content}',
-    '    <Shell page={page} setPage={setPage} plan={plan} onLogout={() => setPage("auth")}>\\n      <div className="demo-mode-note">نسخه آزمایشی مهارتینو؛ همه بخش‌ها برای ارزیابی در دسترس هستند.</div>\\n      {content}',
+    '    <Shell page={page} setPage={setPage} plan={plan} onLogout={() => setPage("auth")}>\n      {content}',
+    '    <Shell page={page} setPage={setPage} plan={plan} onLogout={() => setPage("auth")}>\n      <div className="demo-mode-note">نسخه آزمایشی مهارتینو؛ همه بخش‌ها برای ارزیابی در دسترس هستند.</div>\n      {content}',
     "Show demo mode banner",
 )
 replace_once(
