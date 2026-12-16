@@ -53,3 +53,12 @@ for p in files:
         stripped = line.strip()
         if stripped.startswith("function ") or stripped.startswith("export default function "):
             print(f"{p.relative_to(root)}:{number}: {stripped[:200]}")
+
+app_file = src / "App.tsx"
+if app_file.exists():
+    lines = app_file.read_text(encoding="utf-8", errors="replace").splitlines()
+    for start, end in [(1, 108), (176, 240), (306, 434), (434, 498), (530, 650)]:
+        print()
+        print(f"=== App.tsx lines {start}-{end} ===")
+        for number in range(start, min(end, len(lines)) + 1):
+            print(f"{number}: {lines[number - 1]}")
