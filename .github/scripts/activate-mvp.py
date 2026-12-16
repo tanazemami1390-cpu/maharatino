@@ -1,0 +1,79 @@
+from pathlib import Path
+
+path = Path("app/src/App.tsx")
+source = path.read_text(encoding="utf-8")
+
+def replace_once(old, new, label):
+    global source
+    count = source.count(old)
+    if count != 1:
+        raise SystemExit(f"{label}: expected exactly one match, found {count}")
+    source = source.replace(old, new, 1)
+
+replace_once(
+    'import { FormEvent, ReactNode, useMemo, useState } from "react";',
+    'import { FormEvent, ReactNode, useEffect, useMemo, useState } from "react";',
+    "Import useEffect",
+)
+
+replace_once(
+    '<p>{signup ? "فقط چند قدم تا شروع یادگیری فاصله داری." : "وارد شو و مسیر یادگیریت رو ادامه بده."}</p>',
+    '<p>{signup ? "فقط چند قدم تا شروع مسیر آزمایشی یادگیری فاصله داری." : "برای مشاهده امکانات، وارد نسخه آزمایشی مهارتینو شو."}</p><small className="demo-mode-note">این نسخه برای ارائه و آزمایش است؛ ثبت‌نام و ورود واقعی هنوز به سامانه حساب کاربری متصل نیست.</small>',
+    "Auth demo disclosure",
+)
+replace_once(
+    '{signup ? "ساخت حساب و شروع" : "ورود به مهارتینو"}',
+    '{signup ? "ساخت حساب آزمایشی" : "ورود به نسخه آزمایشی"}',
+    "Auth button label",
+)
+
+replace_once(
+    'function Lesson({ go }: { go: (page: Page) => void }) {\n  const [completed, setCompleted] = useState(false);\n  const [answer, setAnswer] = useState("");',
+    'function Lesson({ go }: { go: (page: Page) => void }) {\n  const [completed, setCompleted] = useState(() => localStorage.getItem("maharatino_lesson_3_done") === "true");\n  const [answer, setAnswer] = useState("");\n  const [feedback, setFeedback] = useState("");\n  const submitPractice = () => {\n    if (!answer.trim()) { setFeedback("اول پاسخ تمرینت را بنویس."); return; }\n    localStorage.setItem("maharatino_practice_answer", answer.trim());\n    setFeedback("پاسخت در همین مرورگر ذخیره شد. برای دریافت بازخورد هوشمند، از بخش همیار مهارتینو استفاده کن.");\n  };',
+    "Lesson local progress and practice",
+)
+replace_once(
+    '          <div className="video-frame">\n            <div className="video-pattern"></div>\n            <button className="play-button" aria-label="پخش ویدیو"><Icon name="play" size={28} /></button>\n            <span>۰۶:۴۰ / ۱۸:۰۰</span>\n          </div>',
+    '          <article className="lesson-note">\n            <div className="note-icon"><Icon name="book" /></div>\n            <div><strong>محتوای آموزشی این درس</strong><p>برای اینکه هوش مصنوعی پاسخ دقیق‌تری بدهد، درخواستت را با چهار بخش بنویس: نقش، هدف، جزئیات و شکل خروجی.</p><p><b>مثال:</b> «تو یک مربی برنامه‌نویسی هستی. مفهوم متغیر را برای یک نوجوان مبتدی با یک مثال ساده توضیح بده و در پایان یک تمرین کوتاه بده.»</p></div>\n          </article>',
+    "Replace fake video player with real lesson content",
+)
+replace_once(
+    '<div className="practice-footer"><small>{answer.length} / ۳۰۰ کاراکتر</small><Button variant="secondary" onClick={() => setAnswer("تو یک مشاور درسی هستی. برای امتحان علوم من یک برنامه ۵ روزه و روزی ۴۵ دقیقه‌ای به شکل جدول بساز.")}>دیدن نمونه</Button></div>',
+    '<div className="practice-footer"><small>{answer.length} / ۳۰۰ کاراکتر</small><Button variant="secondary" onClick={() => setAnswer("تو یک مشاور درسی هستی. برای امتحان علوم من یک برنامه ۵ روزه و روزی ۴۵ دقیقه‌ای به شکل جدول بساز.")}>دیدن نمونه</Button><Button onClick={submitPractice}>ثبت پاسخ تمرین</Button></div>{feedback && <p className="practice-feedback">{feedback}</p>}',
+    "Practice submit",
+)
+replace_once(
+    'onClick={() => { setCompleted(true); setTimeout(() => go("course"), 700); }}',
+    'onClick={() => { localStorage.setItem("maharatino_lesson_3_done", "true"); setCompleted(true); setTimeout(() => go("course"), 700); }}',
+    "Persist lesson completion",
+)
+
+replace_once(
+    '<div className="pricing-note"><Icon name="lock" size={17} /><span>پرداخت امن • ۷ روز ضمانت بازگشت وجه • پشتیبانی خانواده‌ها</span></div>',
+    '<div className="pricing-note"><Icon name="info" size={17} /><span>قیمت‌ها و بسته‌ها در نسخه نمایشی هستند؛ درگاه پرداخت واقعی هنوز متصل نشده است.</span></div>',
+    "Pricing disclosure",
+)
+replace_once(
+    '<Button className="full" icon="lock" onClick={complete}>پرداخت امن و شروع یادگیری</Button>',
+    '<Button className="full" icon="check" onClick={complete}>فعال‌سازی آزمایشی پکیج</Button><small className="demo-mode-note">این عملیات فقط دسترسی نمایشی را در همین مرورگر فعال می‌کند و هیچ مبلغی دریافت نمی‌شود.</small>',
+    "Checkout demo action",
+)
+replace_once(
+    '<Button variant="dark">ویرایش پروفایل</Button>',
+    '<span className="demo-mode-note">پروفایل نمونه • ویرایش حساب در نسخه بعدی فعال می‌شود</span>',
+    "Remove inert profile button",
+)
+
+replace_once(
+    '  const [plan, setPlan] = useState<Plan>("bronze");',
+    '  const [plan, setPlan] = useState<Plan>(() => { const saved = localStorage.getItem("maharatino_plan"); return saved === "silver" || saved === "gold" ? saved : "bronze"; });',
+    "Load plan from local storage",
+)
+replace_once(
+    '  const [notice, setNotice] = useState("");\n\n  const content = useMemo(() => {',
+    '  const [notice, setNotice] = useState("");\n\n  useEffect(() => { localStorage.setItem("maharatino_plan", plan); }, [plan]);\n\n  const content = useMemo(() => {',
+    "Persist selected plan",
+)
+
+path.write_text(source, encoding="utf-8")
+print("Maharatino MVP behavior patch applied.")
