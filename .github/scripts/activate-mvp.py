@@ -130,5 +130,66 @@ replace_once(
     "Remove plan-lock icon from demo navigation",
 )
 
+# Add a persistent, user-visible mentoring reminder after a time is selected.
+import re
+mentoring_pattern = r'function Mentoring\(\) \{[\s\S]*?\n\}\n\nfunction Pricing'
+mentoring_replacement = r'''function Mentoring() {
+  const mentors = [["سارا جلیلی", "طراحی محصول و وب", "س"], ["امیرحسین رضایی", "برنامه‌نویسی و هوش مصنوعی", "ا"], ["نگار کیانی", "گرافیک و تولید محتوا", "ن"]];
+  const times = ["۱۰:۰۰", "۱۲:۰۰", "۱۵:۳۰", "۱۸:۰۰"];
+  const [selected, setSelected] = useState<number | null>(null);
+  const [selectedTime, setSelectedTime] = useState("");
+  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [reservation, setReservation] = useState<any>(() => {
+    try { return JSON.parse(localStorage.getItem("maharatino_mentoring_reminder") || "null"); } catch { return null; }
+  });
+  const [reminderOpen, setReminderOpen] = useState(false);
+  const [confirmation, setConfirmation] = useState("");
+  const saveReservation = () => {
+    if (selected === null || !selectedTime || !selectedDate) return;
+    const booking = { mentor: mentors[selected][0], date: selectedDate, time: selectedTime, student: "عرشیا", createdAt: new Date().toISOString() };
+    localStorage.setItem("maharatino_mentoring_reminder", JSON.stringify(booking));
+    setReservation(booking);
+    setSelected(null);
+    setSelectedTime("");
+    setConfirmation("زمان انتخابی در این مرورگر ذخیره شد و یادآوری آن فعال است.");
+    window.setTimeout(() => setConfirmation(""), 6000);
+  };
+  const formattedDate = reservation ? new Intl.DateTimeFormat("fa-IR", { dateStyle: "full" }).format(new Date(reservation.date + "T12:00:00")) : "";
+  return (
+    <>
+      <PageHeader eyebrow="منتورینگ شخصی" title="برای قدم بعدی، تنها نیستی" text="منتور مورد علاقه‌ات را انتخاب کن و زمان جلسه را مشخص کن." />
+      {confirmation && <div role="status" style={{ position: "relative", margin: "0 0 18px", padding: "16px 52px 16px 18px", borderRadius: 16, background: "#e9f8ef", color: "#17633b", border: "1px solid #b9e8ca" }}><span style={{ position: "absolute", right: 18, top: 16 }}>✓</span><strong>{confirmation}</strong><p style={{ margin: "6px 0 0", fontSize: 13 }}>عرشیا جان، جزئیات زمان انتخابی در زنگوله یادآوری ذخیره شد.</p></div>}
+      <div className="mentoring-summary">
+        <div><div className="hours-ring"><strong>۱۴</strong><span>ساعت</span></div><div><span className="eyebrow light">اعتبار این ماه</span><h2>۱۴ ساعت باقی مانده</h2><p>زمان جلسه پس از هماهنگی نهایی تأیید می‌شود.</p></div></div>
+        <div className="next-session"><span>یادآوری جلسه</span><strong>{reservation ? formattedDate + " • " + reservation.time : "هنوز زمانی انتخاب نکرده‌ای"}</strong><small>{reservation ? "با " + reservation.mentor : "پس از انتخاب منتور و زمان، یادآوری اینجا نمایش داده می‌شود."}</small></div>
+      </div>
+      <section className="section-block">
+        <div className="section-title"><div><span className="eyebrow">منتورهای پیشنهادی</span><h2>همراهت را انتخاب کن</h2></div></div>
+        <div className="mentor-grid">
+          {mentors.map((mentor, i) => (
+            <article className="mentor-card" key={mentor[0]}><span className={"mentor-avatar large tone-" + i}>{mentor[2]}</span><div><h3>{mentor[0]}</h3><p>{mentor[1]}</p><span className="rating"><Icon name="star" size={15} /> ۴.۹ • {32 + i * 8} جلسه</span></div><Button variant="secondary" onClick={() => { setSelected(i); setSelectedTime(""); }}>انتخاب زمان</Button></article>
+          ))}
+        </div>
+      </section>
+      <button type="button" aria-label="یادآوری جلسه منتورینگ" onClick={() => setReminderOpen(!reminderOpen)} style={{ position: "fixed", right: 22, bottom: 24, zIndex: 50, width: 58, height: 58, borderRadius: "50%", border: "none", background: "#6847d9", color: "white", boxShadow: "0 8px 26px #39208055", cursor: "pointer", fontSize: 24 }}>
+        🔔{reservation && <span style={{ position: "absolute", top: 2, left: 2, width: 12, height: 12, borderRadius: "50%", background: "#20b66b", border: "2px solid white" }} />}
+      </button>
+      {reminderOpen && <aside role="dialog" aria-label="جزئیات یادآوری" style={{ position: "fixed", right: 22, bottom: 92, zIndex: 51, width: "min(340px, calc(100vw - 44px))", padding: 18, borderRadius: 18, background: "white", color: "#25213a", boxShadow: "0 12px 40px #1e163333", border: "1px solid #e8e4f2" }}>
+        <strong>یادآوری منتورینگ</strong>
+        {reservation ? <><p>عرشیا جان، زمان انتخابی شما با <b>{reservation.mentor}</b></p><p>{formattedDate}</p><p>ساعت {reservation.time}</p><small>این یادآوری در همین مرورگر ذخیره شده است؛ هنوز رزرو به سامانه منتورها ارسال نمی‌شود.</small></> : <p>هنوز زمانی برای یادآوری ثبت نشده است. ابتدا یک منتور و زمان را انتخاب کن.</p>}
+        {reservation && <button type="button" onClick={() => { localStorage.removeItem("maharatino_mentoring_reminder"); setReservation(null); }} style={{ display: "block", marginTop: 12, border: 0, background: "transparent", color: "#a33", cursor: "pointer" }}>حذف یادآوری</button>}
+      </aside>}
+      {selected !== null && <div className="modal-backdrop"><div className="booking-modal"><button className="modal-close" onClick={() => setSelected(null)}><Icon name="close" /></button><span className="eyebrow">انتخاب زمان جلسه</span><h2>جلسه با {mentors[selected][0]}</h2><p>مدت جلسه: ۴۵ دقیقه</p><label style={{ display: "block", margin: "14px 0 8px" }}>تاریخ جلسه</label><input aria-label="تاریخ جلسه" type="date" min={new Date().toISOString().slice(0, 10)} value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} style={{ width: "100%", padding: 12, border: "1px solid #ddd7eb", borderRadius: 10, marginBottom: 14 }} /><div className="time-grid">{times.map((time) => <button type="button" key={time} className={selectedTime === time ? "active" : ""} aria-pressed={selectedTime === time} onClick={() => setSelectedTime(time)}>{time}</button>)}</div><Button className="full" disabled={!selectedDate || !selectedTime} onClick={saveReservation}>ثبت زمان و ایجاد یادآوری</Button></div></div>}
+    </>
+  );
+}
+
+function Pricing'''
+if len(re.findall(mentoring_pattern, source)) != 1:
+    raise SystemExit('Mentoring component match was not unique; no changes made')
+source, count = re.subn(mentoring_pattern, mentoring_replacement, source, count=1)
+if count != 1:
+    raise SystemExit('Mentoring reminder patch failed')
+
 path.write_text(source, encoding="utf-8")
 print("Maharatino MVP behavior patch applied.")
