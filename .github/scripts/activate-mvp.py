@@ -233,5 +233,12 @@ replace_once(
 )
 
 
+# Temporary diagnostic: emit the exact course and lesson source after patches.
+for marker in ("function CourseDetail", "function Lesson", "function App()"):
+    start = source.find(marker)
+    if start >= 0:
+        end = source.find("\nfunction ", start + len(marker))
+        if end < 0: end = len(source)
+        print("\\n===== DIAGNOSTIC " + marker + " =====\\n" + source[start:end][:14000])
 path.write_text(source, encoding="utf-8")
 print("Maharatino MVP behavior patch applied.")
