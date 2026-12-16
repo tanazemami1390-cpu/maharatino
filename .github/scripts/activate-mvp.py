@@ -45,8 +45,8 @@ replace_once(
 
 replace_once(
     '<p>{signup ? "فقط چند قدم تا شروع یادگیری فاصله داری." : "وارد شو و مسیر یادگیریت رو ادامه بده."}</p>',
-    '<p>{signup ? "فقط چند قدم تا شروع مسیر آزمایشی یادگیری فاصله داری." : "برای مشاهده امکانات، وارد نسخه آزمایشی مهارتینو شو."}</p><small className="demo-mode-note">این نسخه برای ارائه و آزمایش است؛ ثبت‌نام و ورود واقعی هنوز به سامانه حساب کاربری متصل نیست.</small>',
-    "Auth demo disclosure",
+    '<p>به مهارتینو خوش اومدی! اینجا می‌تونی مهارت‌های دیجیتال و هوش مصنوعی رو قدم‌به‌قدم یاد بگیری.</p>',
+    "Replace auth intro with a welcome message",
 )
 replace_once(
     'function Lesson({ go }: { go: (page: Page) => void }) {\n  const [completed, setCompleted] = useState(false);\n  const [answer, setAnswer] = useState("");',
