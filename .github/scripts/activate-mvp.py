@@ -193,3 +193,44 @@ if count != 1:
 
 path.write_text(source, encoding="utf-8")
 print("Maharatino MVP behavior patch applied.")
+
+replace_once(
+    'function Lesson({ go }: { go: (page: Page) => void }) {',
+    'function Lesson({ go, lessonIndex, setLessonIndex }: { go: (page: Page) => void; lessonIndex: number; setLessonIndex: (index: number) => void }) {',
+    "Pass lesson navigation state into lesson page",
+)
+replace_once(
+    '        <span>درس ۳ از ۱۲</span>',
+    '        <span>درس {lessonIndex + 1} از ۱۲</span>',
+    "Show current lesson number",
+)
+replace_once(
+    '<div className="lesson-heading"><span className="eyebrow">بخش اول • آشنایی با هوش مصنوعی</span><h1>چطور سؤال درست بپرسیم؟</h1><p>در این درس یاد می‌گیری یک درخواست شفاف بنویسی تا پاسخ دقیق‌تری بگیری.</p></div>',
+    '<div className="lesson-heading"><span className="eyebrow">بخش اول • آشنایی با هوش مصنوعی</span><h1>{lessonIndex === 1 ? "هوش مصنوعی دور و بر ما" : lessonIndex === 0 ? "هوش مصنوعی واقعاً چیست؟" : "چطور سؤال درست بپرسیم؟"}</h1><p>{lessonIndex === 1 ? "در این درس نمونه‌های هوش مصنوعی در زندگی روزمره، مدرسه و ابزارهای دیجیتال را می‌شناسی." : lessonIndex === 0 ? "در این درس با مفهوم هوش مصنوعی و توانایی‌های اصلی آن آشنا می‌شوی." : "در این درس یاد می‌گیری یک درخواست شفاف بنویسی تا پاسخ دقیق‌تری بگیری."}</p></div>',
+    "Display the selected lesson title and description",
+)
+replace_once(
+    '<article className="lesson-note">\n            <div className="note-icon"><Icon name="spark" /></div>\n            <div><strong>فرمول طلایی یک پرامپت خوب</strong><p><b>نقش + هدف + جزئیات + شکل خروجی</b>؛ هرچه درخواستت روشن‌تر باشد، پاسخ کاربردی‌تر می‌شود.</p></div>\n          </article>',
+    '<article className="lesson-note">\n            <div className="note-icon"><Icon name="spark" /></div>\n            <div><strong>{lessonIndex === 1 ? "هوش مصنوعی را کجا می‌بینیم؟" : lessonIndex === 0 ? "هوش مصنوعی چه کاری انجام می‌دهد؟" : "فرمول طلایی یک پرامپت خوب"}</strong><p>{lessonIndex === 1 ? "پیشنهاد فیلم، دستیارهای صوتی، ترجمه خودکار و ابزارهای آموزشی از نمونه‌های هوش مصنوعی در زندگی روزمره هستند." : lessonIndex === 0 ? "هوش مصنوعی به رایانه کمک می‌کند از داده‌ها الگو پیدا کند و کارهایی مانند تشخیص تصویر یا پاسخ به پرسش‌ها را انجام دهد." : <><b>نقش + هدف + جزئیات + شکل خروجی</b>؛ هرچه درخواستت روشن‌تر باشد، پاسخ کاربردی‌تر می‌شود.</>}</p></div>\n          </article>',
+    "Show lesson-specific learning content",
+)
+replace_once(
+    '<Button variant="secondary">درس قبلی</Button>',
+    '<Button variant="secondary" disabled={lessonIndex === 0} onClick={() => { setLessonIndex(Math.max(0, lessonIndex - 1)); setCompleted(false); setAnswer(""); }}>درس قبلی</Button>',
+    "Make previous lesson navigation functional",
+)
+replace_once(
+    '  const [selectedPlan, setSelectedPlan] = useState<Plan>("silver");',
+    '  const [selectedPlan, setSelectedPlan] = useState<Plan>("silver");\n  const [lessonIndex, setLessonIndex] = useState(2);',
+    "Track the selected lesson",
+)
+replace_once(
+    '    if (page === "lesson") return <Lesson go={go} />;',
+    '    if (page === "lesson") return <Lesson go={go} lessonIndex={lessonIndex} setLessonIndex={setLessonIndex} />;',
+    "Connect selected lesson state to lesson page",
+)
+replace_once(
+    '  }, [page, plan, selectedPlan]);',
+    '  }, [page, plan, selectedPlan, lessonIndex]);',
+    "Refresh lesson page when lesson selection changes",
+)
