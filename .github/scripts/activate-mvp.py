@@ -97,5 +97,9 @@ replace_once(
     "Mentoring demo button",
 )
 
+# Ensure any remaining quick-demo entry label is shown simply as "ورود".
+source = source.replace("ورود سریع به نسخه آزمایشی", "ورود")
+source = source.replace("ورود سریع به نسخه آزمایشی مهارتینو", "ورود")
+
 path.write_text(source, encoding="utf-8")
 print("Maharatino MVP behavior patch applied.")
