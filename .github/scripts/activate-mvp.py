@@ -191,9 +191,6 @@ source, count = re.subn(mentoring_pattern, mentoring_replacement, source, count=
 if count != 1:
     raise SystemExit('Mentoring reminder patch failed')
 
-path.write_text(source, encoding="utf-8")
-print("Maharatino MVP behavior patch applied.")
-
 replace_once(
     'function Lesson({ go }: { go: (page: Page) => void }) {',
     'function Lesson({ go, lessonIndex, setLessonIndex }: { go: (page: Page) => void; lessonIndex: number; setLessonIndex: (index: number) => void }) {',
@@ -234,3 +231,7 @@ replace_once(
     '  }, [page, plan, selectedPlan, lessonIndex]);',
     "Refresh lesson page when lesson selection changes",
 )
+
+
+path.write_text(source, encoding="utf-8")
+print("Maharatino MVP behavior patch applied.")
