@@ -123,5 +123,14 @@ source = source.replace("ورود سریع به نسخه آزمایشی", "ور�
 source = source.replace("ورود سریع به نسخه آزمایشی مهارتینو", "ورود")
 
 
+
+# Temporary diagnostics: identify the actual sidebar lock implementation.
+print("=== NAVIGATION LOCK DIAGNOSTICS ===")
+for line_no, line in enumerate(source.splitlines(), 1):
+    low = line.lower()
+    if any(term in low for term in ("mentoring", "lockedfeature", "islocked", "locked", "قفل", "plan !==", "plan ===")):
+        print(f"NAVDIAG {line_no}: {line[:500]}")
+print("=== END NAVIGATION LOCK DIAGNOSTICS ===")
+
 path.write_text(source, encoding="utf-8")
 print("Maharatino MVP behavior patch applied.")
