@@ -75,5 +75,27 @@ replace_once(
     "Persist selected plan",
 )
 
+
+replace_once(
+    '    if (page === "chat") return plan === "bronze" ? <LockedFeature type="chat" go={go} /> : <Chat />;\\n    if (page === "mentoring") return plan !== "gold" ? <LockedFeature type="mentoring" go={go} /> : <Mentoring />;',
+    '    if (page === "chat") return <Chat />;\\n    if (page === "mentoring") return <Mentoring />;',
+    "Unlock all sections for teacher demo",
+)
+replace_once(
+    '    <Shell page={page} setPage={setPage} plan={plan} onLogout={() => setPage("auth")}>\\n      {content}',
+    '    <Shell page={page} setPage={setPage} plan={plan} onLogout={() => setPage("auth")}>\\n      <div className="demo-mode-note">نسخه آزمایشی مهارتینو؛ همه بخش‌ها برای ارزیابی در دسترس هستند.</div>\\n      {content}',
+    "Show demo mode banner",
+)
+replace_once(
+    '<PageHeader eyebrow="منتورینگ شخصی" title="برای قدم بعدی، تنها نیستی" text="با منتور مورد علاقه‌ات جلسه رزرو کن و بازخورد بگیر." />',
+    '<PageHeader eyebrow="منتورینگ آزمایشی" title="برای قدم بعدی، تنها نیستی" text="در این نسخه نمایشی می‌توانی مسیر انتخاب منتور و زمان جلسه را بررسی کنی؛ رزرو واقعی هنوز متصل نیست." />',
+    "Mentoring demo disclosure",
+)
+replace_once(
+    'تأیید رزرو جلسه',
+    'ثبت رزرو آزمایشی',
+    "Mentoring demo button",
+)
+
 path.write_text(source, encoding="utf-8")
 print("Maharatino MVP behavior patch applied.")
