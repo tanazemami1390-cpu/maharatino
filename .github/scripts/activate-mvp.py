@@ -358,7 +358,7 @@ lesson_replacement = r'''function Lesson({ go, lessonIndex, setLessonIndex }: { 
             <Button variant="secondary" disabled={lessonIndex === 11} onClick={() => moveTo(lessonIndex + 1)}>درس بعدی</Button>
             <Button icon={completed ? "check" : "check"} onClick={completeLesson}>{completed ? "درس تکمیل شده" : "تکمیل درس"}</Button>
           </div>
-          <Button variant="secondary" className="full" onClick={() => setFeedback("برای تمرین بیشتر، این درخواست را می‌توانی در همیار مهارتینو وارد کنی: " + current.prompt)}>درخواست تمرین بیشتر از هوش مصنوعی</Button>
+          <Button variant="secondary" className="full" onClick={() => setFeedback("اتصال همیار هوشمند هنوز با خطای ۵۲۲ روبه‌روست؛ ارسال خودکار فعلاً ممکن نیست. متن پیشنهادی درخواست: " + current.prompt)}>آماده‌سازی درخواست تمرین برای همیار</Button>
         </main>
         <aside className="lesson-sidebar">
           <span className="eyebrow">این درس</span>
