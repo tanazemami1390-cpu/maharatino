@@ -307,10 +307,35 @@ lesson_replacement = r'''function Lesson({ go, lessonIndex, setLessonIndex }: { 
     { title: "ساخت یک برنامه مطالعه هوشمند", intro: "با کمک هوش مصنوعی یک برنامه مطالعه واقع‌بینانه طراحی کن.", heading: "برنامه‌ای متناسب با زمان تو", body: "برای ساخت برنامه مطالعه، نام درس‌ها، تاریخ امتحان، زمان آزاد روزانه و میزان دشواری هر درس را مشخص کن. بعد برنامه را بررسی کن تا زمان استراحت و مرور هم داشته باشد.", example: "اگر پنج روز تا امتحان مانده و روزی ۴۵ دقیقه وقت داری، از ابزار بخواه زمان را بین مرور، حل تمرین و استراحت تقسیم کند.", exercise: "برای یک امتحان فرضی، درس، زمان باقی‌مانده و مدت مطالعه روزانه را بنویس و درخواست برنامه کن.", prompt: "بر اساس پنج روز زمان و روزی ۴۵ دقیقه مطالعه، یک برنامه علوم با زمان مرور و استراحت در جدول بساز." },
     { title: "پروژه پایانی: دستیار شخصی من", intro: "آموخته‌هایت را ترکیب کن و یک دستیار ساده برای یک نیاز واقعی طراحی کن.", heading: "یک دستیار کوچک طراحی کن", body: "یک نیاز واقعی انتخاب کن؛ مثلاً برنامه‌ریزی تکلیف‌ها یا پیشنهاد ایده برای پروژه مدرسه. مشخص کن دستیار چه ورودی‌هایی می‌گیرد، چه کمکی می‌کند، چه خروجی می‌دهد و چه اطلاعاتی نباید از کاربر بخواهد.", example: "دستیار تکلیف می‌تواند نام درس، زمان تحویل و مدت آزاد را بگیرد و یک فهرست اولویت‌بندی‌شده پیشنهاد دهد.", exercise: "برای دستیار خود نام، هدف، سه ورودی و شکل خروجی را بنویس و یک پرامپت کامل برای آن طراحی کن.", prompt: "به من کمک کن یک پروژه دستیار شخصی ساده طراحی کنم؛ مرحله‌به‌مرحله سؤال بپرس و در پایان طرح پروژه را خلاصه کن." }
   ];
+  const miniTasks = [
+    "بدون استفاده از ابزار هوش مصنوعی، یک وسیله یا برنامه هوشمند اطرافت را انتخاب کن و در دو جمله توضیح بده چه ورودی می‌گیرد و چه خروجی می‌دهد.",
+    "در تلفن یا رایانه‌ات یک نمونه از پیشنهاد خودکار پیدا کن؛ بنویس برنامه بر اساس چه رفتار قبلی ممکن است آن پیشنهاد را داده باشد.",
+    "برای آموزش یک ربات تشخیص میوه، سه نمونه از هر دو میوه انتخاب کن و ویژگی‌هایی را که باید به ربات نشان بدهی یادداشت کن.",
+    "یک مجموعه کوچک از پنج داده درباره وضعیت هوا بساز؛ برای هر مورد نوع داده و مقدار آن را بنویس.",
+    "یک کار درسی را انتخاب کن و آن را به سه مرحله تقسیم کن؛ مشخص کن کدام مرحله را می‌توان به ابزار هوشمند سپرد و کدام را خودت باید بررسی کنی.",
+    "یک پاسخ نادرست احتمالی درباره یک موضوع درسی را تصور کن؛ دو منبع معتبر بنویس که برای بررسی آن استفاده می‌کنی.",
+    "این سؤال را دقیق‌تر کن: «درباره حیوانات بگو». مخاطب، هدف و شکل پاسخ را مشخص کن.",
+    "برای درخواست ساخت یک برنامه ورزشی ساده، چهار بخش نقش، هدف، زمینه و قالب خروجی را در چهار خط بنویس.",
+    "یک پیام فرضی برای یک چت‌بات بنویس که در آن هیچ اطلاعات شخصی یا محرمانه‌ای وجود نداشته باشد.",
+    "برای یک پوستر مدرسه، سوژه، مکان، سبک هنری و سه رنگ اصلی را مشخص کن و توصیف تصویر را بنویس.",
+    "برای فردا سه کار درسی بنویس و آن‌ها را بر اساس زمان لازم و نزدیک بودن موعد تحویل اولویت‌بندی کن.",
+    "یک دستیار برای مرتب‌کردن تکالیف طراحی کن؛ سه ورودی، یک خروجی و یک قانون حفظ حریم خصوصی آن را مشخص کن."
+  ];
   const current = catalog[Math.min(Math.max(lessonIndex, 0), catalog.length - 1)];
   const [completed, setCompleted] = useState(() => localStorage.getItem("maharatino_lesson_" + lessonIndex + "_done") === "true");
   const [answer, setAnswer] = useState(() => localStorage.getItem("maharatino_practice_" + lessonIndex) || "");
   const [feedback, setFeedback] = useState("");
+  const [miniAnswer, setMiniAnswer] = useState(() => localStorage.getItem("maharatino_minitask_" + lessonIndex) || "");
+  const [miniFeedback, setMiniFeedback] = useState("");
+  useEffect(() => {
+    setMiniAnswer(localStorage.getItem("maharatino_minitask_" + lessonIndex) || "");
+    setMiniFeedback("");
+  }, [lessonIndex]);
+  const saveMiniTask = () => {
+    if (!miniAnswer.trim()) { setMiniFeedback("اول نتیجه فعالیتت را بنویس."); return; }
+    localStorage.setItem("maharatino_minitask_" + lessonIndex, miniAnswer.trim());
+    setMiniFeedback("فعالیت عملی در همین مرورگر ذخیره شد.");
+  };
   useEffect(() => {
     setCompleted(localStorage.getItem("maharatino_lesson_" + lessonIndex + "_done") === "true");
     setAnswer(localStorage.getItem("maharatino_practice_" + lessonIndex) || "");
@@ -338,8 +363,8 @@ lesson_replacement = r'''function Lesson({ go, lessonIndex, setLessonIndex }: { 
           <div className="lesson-heading"><span className="eyebrow">بخش اول • آشنایی با هوش مصنوعی</span><h1>{current.title}</h1><p>{current.intro}</p></div>
           {lessonIndex === 0 && <section className="lesson-video" style={{ margin: "20px 0", borderRadius: 16, overflow: "hidden", background: "#111827" }}>
             <div style={{ padding: "12px 16px", color: "white", fontWeight: 700 }}>ویدیوی کوتاه: هوش مصنوعی برای نوجوانان</div>
-            <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9" }}><iframe src="https://www.youtube-nocookie.com/embed/dCLiM01CtA4" title="هوش مصنوعی برای کودکان و نوجوانان - فیکولند" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen loading="lazy" /></div>
-            <small style={{ display: "block", padding: "8px 14px", color: "#e5e7eb" }}>ویدیوی آموزشی از کانال فیکولند در YouTube</small>
+            <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9" }}><iframe src="https://www.youtube.com/embed/dCLiM01CtA4?rel=0" title="هوش مصنوعی برای کودکان و نوجوانان - فیکولند" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen loading="lazy" /></div>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 14px", color: "#e5e7eb" }}><small>ویدیوی آموزشی از کانال فیکولند</small><a href="https://www.youtube.com/watch?v=dCLiM01CtA4" target="_blank" rel="noopener noreferrer" style={{ color: "#93c5fd", textDecoration: "underline" }}>اگر ویدیو پخش نشد، تماشای مستقیم در YouTube</a></div>
           </section>}
           <article className="lesson-note">
             <div className="note-icon"><Icon name="book" /></div>
@@ -350,7 +375,7 @@ lesson_replacement = r'''function Lesson({ go, lessonIndex, setLessonIndex }: { 
             <h2>حالا نوبت توست!</h2>
             <p>{current.exercise}</p>
             <textarea value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="پاسخت را اینجا بنویس..." />
-            <div className="practice-footer"><small>{answer.length} کاراکتر</small><Button variant="secondary" onClick={() => setAnswer(current.prompt)}>دیدن نمونه درخواست</Button><Button onClick={submitPractice}>ثبت پاسخ تمرین</Button></div>
+            <div className="practice-footer"><small>{answer.length} کاراکتر</small><Button variant="secondary" onClick={() => setAnswer(current.example)}>استفاده از مثال درس</Button><Button onClick={submitPractice}>ثبت پاسخ تمرین</Button></div>
             {feedback && <p className="practice-feedback" role="status">{feedback}</p>}
           </article>
           <div className="lesson-actions" style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
@@ -358,7 +383,14 @@ lesson_replacement = r'''function Lesson({ go, lessonIndex, setLessonIndex }: { 
             <Button variant="secondary" disabled={lessonIndex === 11} onClick={() => moveTo(lessonIndex + 1)}>درس بعدی</Button>
             <Button icon={completed ? "check" : "check"} onClick={completeLesson}>{completed ? "درس تکمیل شده" : "تکمیل درس"}</Button>
           </div>
-          <Button variant="secondary" className="full" onClick={() => setFeedback("اتصال همیار هوشمند هنوز با خطای ۵۲۲ روبه‌روست؛ ارسال خودکار فعلاً ممکن نیست. متن پیشنهادی درخواست: " + current.prompt)}>آماده‌سازی درخواست تمرین برای همیار</Button>
+          <section className="practice-card" style={{ marginTop: 16 }}>
+            <div className="practice-head"><span className="practice-number">چالش عملی کوتاه</span><span>۳ دقیقه</span></div>
+            <h2>یادگیری با انجام دادن</h2>
+            <p>{miniTasks[lessonIndex]}</p>
+            <textarea value={miniAnswer} onChange={(e) => setMiniAnswer(e.target.value)} placeholder="نتیجه فعالیتت را اینجا بنویس..." />
+            <div className="practice-footer"><small>{miniAnswer.length} کاراکتر</small><Button onClick={saveMiniTask}>ذخیره فعالیت</Button></div>
+            {miniFeedback && <p className="practice-feedback" role="status">{miniFeedback}</p>}
+          </section>
         </main>
         <aside className="lesson-sidebar">
           <span className="eyebrow">این درس</span>
