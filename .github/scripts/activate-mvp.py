@@ -233,12 +233,152 @@ replace_once(
 )
 
 
-# Temporary diagnostic: emit the exact course and lesson source after patches.
-for marker in ("function CourseDetail", "function Lesson", "function App()"):
-    start = source.find(marker)
-    if start >= 0:
-        end = source.find("\nfunction ", start + len(marker))
-        if end < 0: end = len(source)
-        print("\\n===== DIAGNOSTIC " + marker + " =====\\n" + source[start:end][:14000])
+
+# Rebuild course navigation and lesson pages from one consistent 12-lesson catalog.
+course_replacement = r'''function CourseDetail({ go, setLessonIndex }: { go: (page: Page) => void; setLessonIndex: (index: number) => void }) {
+  const lessons = [
+    ["هوش مصنوعی واقعاً چیست؟", "۱۲ دقیقه", true],
+    ["هوش مصنوعی دور و بر ما", "۱۵ دقیقه", true],
+    ["هوش مصنوعی چگونه یاد می‌گیرد؟", "۱۸ دقیقه", false],
+    ["داده چیست و چرا مهم است؟", "۱۶ دقیقه", false],
+    ["هوش مصنوعی چه کارهایی می‌تواند انجام دهد؟", "۱۴ دقیقه", false],
+    ["محدودیت‌ها و خطاهای هوش مصنوعی", "۱۷ دقیقه", false],
+    ["چطور سؤال دقیق بپرسیم؟", "۱۸ دقیقه", false],
+    ["ساخت یک پرامپت مرحله‌به‌مرحله", "۲۰ دقیقه", false],
+    ["استفاده امن و مسئولانه از هوش مصنوعی", "۱۵ دقیقه", false],
+    ["ساخت تصویر با هوش مصنوعی", "۲۲ دقیقه", false],
+    ["ساخت یک برنامه مطالعه هوشمند", "۲۲ دقیقه", false],
+    ["پروژه پایانی: دستیار شخصی من", "۳۵ دقیقه", false],
+  ];
+  return (
+    <>
+      <button className="back-link" onClick={() => go("courses")}><Icon name="arrow" size={17} /> بازگشت به دوره‌ها</button>
+      <section className="course-hero">
+        <div className="course-hero-copy">
+          <div className="chips"><span>هوش مصنوعی</span><span>سطح مبتدی</span></div>
+          <h1>هوش مصنوعی برای<br />زندگی روزمره</h1>
+          <p>با زبان ساده یاد بگیر هوش مصنوعی چطور کار می‌کند و از آن برای درس، خلاقیت و کارهای روزانه کمک بگیر.</p>
+          <div className="hero-meta"><span><Icon name="book" /> ۱۲ درس کوتاه</span><span><Icon name="clock" /> ۴ ساعت</span><span><Icon name="star" /> امتیاز ۴.۹</span></div>
+          <Button icon="play" onClick={() => { setLessonIndex(2); go("lesson"); }}>ادامه یادگیری</Button>
+        </div>
+        <div className="hero-visual"><div className="ai-core"><Icon name="bot" size={58} /></div><span className="float-tag tag-one">پرامپت</span><span className="float-tag tag-two">ایده‌پردازی</span><span className="float-tag tag-three">پروژه</span></div>
+      </section>
+      <section className="course-detail-grid">
+        <div>
+          <div className="section-title compact"><div><span className="eyebrow">سرفصل دوره</span><h2>قدم‌به‌قدم تا اولین پروژه</h2></div><span>۱۲ درس</span></div>
+          <div className="lesson-list">
+            {lessons.map((lesson, index) => (
+              <button key={lesson[0]} onClick={() => { setLessonIndex(index); go("lesson"); }} className={index === 2 ? "current" : ""}>
+                <span className={"lesson-index " + (lesson[2] ? "done" : "")}>{lesson[2] ? <Icon name="check" size={17} /> : index + 1}</span>
+                <span className="lesson-name"><strong>{lesson[0]}</strong><small>{index === 11 ? "پروژه عملی" : index === 0 ? "ویدیوی کوتاه + آموزش + تمرین" : "آموزش + تمرین کوتاه"}</small></span>
+                <span className="lesson-time">{lesson[1]}</span>
+                <Icon name={index === 2 ? "play" : "chevron"} size={18} />
+              </button>
+            ))}
+          </div>
+        </div>
+        <aside className="instructor-card">
+          <span className="eyebrow">مربی دوره</span>
+          <div className="mentor-row"><span className="mentor-avatar">ن</span><div><strong>نیلوفر کرمی</strong><small>متخصص محصول و هوش مصنوعی</small></div></div>
+          <p>«قرار نیست فقط تماشا کنی؛ در هر درس چیزی می‌سازی که واقعاً به کارت می‌آید.»</p>
+          <div className="course-progress-box"><div><strong>مسیر یادگیری</strong><span>۱۲ درس</span></div><Progress value={0} /><small>با تکمیل هر درس، پیشرفتت ثبت می‌شود.</small></div>
+        </aside>
+      </section>
+    </>
+  );
+}'''
+course_pattern = r'function CourseDetail\(\{ go \}: \{ go: \(page: Page\) => void \}\) \{[\s\S]*?\n\}\n\nfunction '
+if len(re.findall(course_pattern, source)) != 1:
+    raise SystemExit("CourseDetail component was not found exactly once")
+source = re.sub(course_pattern, lambda m: course_replacement + "\n\nfunction ", source, count=1)
+
+lesson_replacement = r'''function Lesson({ go, lessonIndex, setLessonIndex }: { go: (page: Page) => void; lessonIndex: number; setLessonIndex: (index: number) => void }) {
+  const catalog = [
+    { title: "هوش مصنوعی واقعاً چیست؟", intro: "با مفهوم هوش مصنوعی و تفاوت آن با یک برنامه معمولی آشنا شو.", heading: "هوش مصنوعی یعنی چه؟", body: "هوش مصنوعی شاخه‌ای از فناوری است که به رایانه کمک می‌کند کارهایی را انجام دهد که معمولاً به توانایی‌هایی مثل تشخیص الگو، فهم زبان یا تصمیم‌گیری نیاز دارند. هوش مصنوعی ذهن و احساس انسانی ندارد؛ بر اساس داده‌ها و الگوها پاسخ می‌سازد.", example: "مثلاً وقتی یک برنامه عکس گربه را از سگ تشخیص می‌دهد، از الگوهایی که در نمونه‌های زیادی یاد گرفته استفاده می‌کند.", exercise: "دو نمونه از کارهایی بنویس که فکر می‌کنی هوش مصنوعی می‌تواند انجام دهد و یکی را هم بنویس که هنوز به قضاوت انسان نیاز دارد.", prompt: "برای یک نوجوان توضیح بده هوش مصنوعی چیست و با مثال ساده تفاوت آن را با یک نرم‌افزار معمولی نشان بده." },
+    { title: "هوش مصنوعی دور و بر ما", intro: "نمونه‌های هوش مصنوعی را در مدرسه، خانه و ابزارهای روزمره پیدا کن.", heading: "کجا با هوش مصنوعی روبه‌رو می‌شویم؟", body: "پیشنهاد فیلم و موسیقی، ترجمه خودکار، دستیارهای صوتی، مرتب‌سازی عکس‌ها و بعضی ابزارهای آموزشی از نمونه‌های استفاده از هوش مصنوعی هستند. هر بار که یک برنامه بر اساس رفتار قبلی تو پیشنهادی می‌دهد، ممکن است از مدل‌های هوشمند کمک گرفته باشد.", example: "وقتی یک اپلیکیشن موسیقی آهنگ‌هایی شبیه سلیقه‌ات پیشنهاد می‌دهد، از انتخاب‌های قبلی تو الگو می‌گیرد.", exercise: "سه برنامه یا وسیله اطرافت را نام ببر و مشخص کن کدام‌یک ممکن است از هوش مصنوعی استفاده کند.", prompt: "یک تمرین سرگرم‌کننده طراحی کن تا نوجوان‌ها کاربردهای هوش مصنوعی را در خانه و مدرسه پیدا کنند." },
+    { title: "هوش مصنوعی چگونه یاد می‌گیرد؟", intro: "با ایده یادگیری از نمونه‌ها و پیدا کردن الگو آشنا شو.", heading: "یادگیری از مثال‌ها", body: "بسیاری از سامانه‌های هوش مصنوعی با دیدن نمونه‌های فراوان آموزش می‌بینند. در فرایند آموزش، مدل تلاش می‌کند الگوهای تکرارشونده را پیدا کند و بعد برای نمونه‌های تازه حدس بزند. کیفیت و تنوع نمونه‌ها روی نتیجه اثر می‌گذارد.", example: "اگر به یک مدل عکس‌های زیادی از گربه و سگ نشان بدهیم و برچسب درست هرکدام را بدهیم، می‌تواند یاد بگیرد در عکس جدید چه حیوانی دیده می‌شود.", exercise: "فرض کن می‌خواهی به یک ربات یاد بدهی میوه‌ها را تشخیص دهد؛ چه پنج نمونه و اطلاعاتی به آن می‌دهی؟", prompt: "یادگیری ماشین را با یک بازی ساده و مرحله‌ای برای نوجوان توضیح بده." },
+    { title: "داده چیست و چرا مهم است؟", intro: "بفهم داده‌ها چه نقشی در آموزش و پاسخ هوش مصنوعی دارند.", heading: "داده، مواد اولیه یادگیری", body: "داده می‌تواند متن، تصویر، صدا، عدد یا اطلاعات دیگری باشد. مدل‌ها از داده‌ها برای پیدا کردن الگو استفاده می‌کنند. اگر داده‌ها ناقص، اشتباه یا یک‌طرفه باشند، نتیجه هم ممکن است اشتباه یا ناعادلانه شود.", example: "اگر یک سامانه فقط با عکس‌های یک نوع نور آموزش ببیند، شاید در نور متفاوت عملکرد ضعیف‌تری داشته باشد.", exercise: "برای آموزش تشخیص گیاهان، سه نوع داده مفید پیشنهاد بده و بگو چرا به آن‌ها نیاز داریم.", prompt: "با یک مثال ساده توضیح بده داده چیست و داده نامناسب چطور باعث خطای هوش مصنوعی می‌شود." },
+    { title: "هوش مصنوعی چه کارهایی می‌تواند انجام دهد؟", intro: "توانایی‌های رایج هوش مصنوعی را با مثال‌های واقعی بشناس.", heading: "از تشخیص تا تولید", body: "هوش مصنوعی می‌تواند در دسته‌بندی، پیش‌بینی، خلاصه‌سازی، ترجمه، پاسخ‌گویی و تولید متن یا تصویر کمک کند. اما نتیجه همیشه نیازمند بررسی است و ابزارها در همه موضوع‌ها به یک اندازه دقیق نیستند.", example: "می‌توانی از یک ابزار بخواهی متن طولانی را خلاصه کند؛ بعد باید نکته‌های مهم را با متن اصلی مقایسه کنی.", exercise: "یک کار درسی انتخاب کن و بنویس هوش مصنوعی در کدام بخش می‌تواند کمک کند و کدام بخش باید با خودت باشد.", prompt: "برای هرکدام از توانایی‌های تشخیص، پیش‌بینی و تولید محتوا یک مثال نوجوانانه بساز." },
+    { title: "محدودیت‌ها و خطاهای هوش مصنوعی", intro: "یاد بگیر چرا نباید هر پاسخ هوش مصنوعی را بدون بررسی قبول کنی.", heading: "هوش مصنوعی همیشه درست نمی‌گوید", body: "مدل‌های هوش مصنوعی ممکن است اطلاعات نادرست، قدیمی یا ساختگی ارائه کنند. گاهی پاسخ را با اطمینان بیان می‌کنند، حتی وقتی اشتباه است. برای موضوع‌های مهم باید اطلاعات را با منابع معتبر بررسی کنی.", example: "اگر ابزار هوش مصنوعی تاریخ یک رویداد را گفت، آن را با کتاب درسی یا یک منبع معتبر دیگر مقایسه کن.", exercise: "یک سؤال واقعی بنویس که قبل از اعتماد به پاسخ آن، لازم باشد جواب را از منبع دیگری بررسی کنی.", prompt: "سه مثال از خطاهای احتمالی هوش مصنوعی و روش بررسی هرکدام را برای نوجوان توضیح بده." },
+    { title: "چطور سؤال دقیق بپرسیم؟", intro: "درخواست مبهم را به یک سؤال روشن و قابل اجرا تبدیل کن.", heading: "درخواست خوب، پاسخ بهتر", body: "برای دریافت پاسخ مفید، موضوع، هدف، سطح دانش و شکل خروجی را مشخص کن. به جای «درباره فضا بگو»، بگو «من دانش‌آموز پایه هشتم هستم؛ منظومه شمسی را در پنج نکته ساده و با یک مثال توضیح بده».", example: "به جای «برنامه بده»، بنویس «برای امتحان علوم پنج روز دیگر، روزی ۴۵ دقیقه برنامه مطالعه جدولی بساز».", exercise: "این درخواست مبهم را بهتر کن: «درباره برنامه‌نویسی توضیح بده».", prompt: "سه درخواست مبهم را به پرامپت‌های دقیق و مناسب دانش‌آموز تبدیل کن." },
+    { title: "ساخت یک پرامپت مرحله‌به‌مرحله", intro: "با نقش، هدف، زمینه و قالب خروجی یک پرامپت کامل بساز.", heading: "چهار بخش یک پرامپت کاربردی", body: "یک پرامپت روشن می‌تواند چهار بخش داشته باشد: نقش (از ابزار چه نقشی می‌خواهی؟)، هدف (چه کاری انجام دهد؟)، زمینه (چه اطلاعاتی لازم دارد؟) و قالب خروجی (پاسخ را چگونه نمایش دهد؟).", example: "«مثل یک معلم ریاضی رفتار کن؛ کسرها را برای دانش‌آموز مبتدی توضیح بده؛ دو مثال حل‌شده و در پایان سه سؤال تمرینی در فهرست بنویس.»", exercise: "با چهار بخش گفته‌شده، یک پرامپت برای یادگیری زبان انگلیسی بنویس.", prompt: "یک کارگاه کوتاه طراحی کن تا نوجوان‌ها با چهار بخش یک پرامپت خوب تمرین کنند." },
+    { title: "استفاده امن و مسئولانه از هوش مصنوعی", intro: "حریم خصوصی، احترام و بررسی اطلاعات را در استفاده از AI رعایت کن.", heading: "هوشمندانه و مسئولانه استفاده کن", body: "اطلاعات شخصی مثل رمز عبور، نشانی خانه، شماره تماس و عکس خصوصی را در ابزارهای ناشناس وارد نکن. محتوای تولیدشده را بررسی کن، منبع کار دیگران را رعایت کن و از هوش مصنوعی برای تقلب یا آسیب زدن به دیگران استفاده نکن.", example: "برای گرفتن کمک در تکلیف، موضوع را توضیح بده اما نام کامل، شماره تلفن یا اطلاعات خصوصی خودت را ننویس.", exercise: "از بین اطلاعاتی مثل نام مدرسه، رمز عبور، موضوع تحقیق و نشانی خانه، مشخص کن کدام را نباید در چت‌بات ناشناس وارد کرد.", prompt: "یک فهرست پنج‌موردی از قوانین استفاده امن از هوش مصنوعی برای نوجوانان بنویس." },
+    { title: "ساخت تصویر با هوش مصنوعی", intro: "یاد بگیر برای ساخت تصویر، موضوع و جزئیات بصری را دقیق توصیف کنی.", heading: "از ایده تا تصویر", body: "برای درخواست ساخت تصویر، سوژه، محیط، سبک، رنگ‌ها و کادر را توضیح بده. هرچه جزئیات مهم روشن‌تر باشند، خروجی به خواسته تو نزدیک‌تر می‌شود. از ساخت تصویر گمراه‌کننده یا بدون رعایت حقوق دیگران خودداری کن.", example: "«یک ربات کوچک مهربان در کتابخانه آینده‌نگر، رنگ‌های آبی و بنفش، سبک تصویرسازی کارتونی، قاب افقی» یک توصیف روشن‌تر از «یک ربات بکش» است.", exercise: "برای پوستر یک جشنواره علمی مدرسه، یک پرامپت تصویری با سوژه، فضا، رنگ و سبک بنویس.", prompt: "به من کمک کن برای پوستر جشنواره علمی مدرسه یک پرامپت تصویری دقیق طراحی کنم." },
+    { title: "ساخت یک برنامه مطالعه هوشمند", intro: "با کمک هوش مصنوعی یک برنامه مطالعه واقع‌بینانه طراحی کن.", heading: "برنامه‌ای متناسب با زمان تو", body: "برای ساخت برنامه مطالعه، نام درس‌ها، تاریخ امتحان، زمان آزاد روزانه و میزان دشواری هر درس را مشخص کن. بعد برنامه را بررسی کن تا زمان استراحت و مرور هم داشته باشد.", example: "اگر پنج روز تا امتحان مانده و روزی ۴۵ دقیقه وقت داری، از ابزار بخواه زمان را بین مرور، حل تمرین و استراحت تقسیم کند.", exercise: "برای یک امتحان فرضی، درس، زمان باقی‌مانده و مدت مطالعه روزانه را بنویس و درخواست برنامه کن.", prompt: "بر اساس پنج روز زمان و روزی ۴۵ دقیقه مطالعه، یک برنامه علوم با زمان مرور و استراحت در جدول بساز." },
+    { title: "پروژه پایانی: دستیار شخصی من", intro: "آموخته‌هایت را ترکیب کن و یک دستیار ساده برای یک نیاز واقعی طراحی کن.", heading: "یک دستیار کوچک طراحی کن", body: "یک نیاز واقعی انتخاب کن؛ مثلاً برنامه‌ریزی تکلیف‌ها یا پیشنهاد ایده برای پروژه مدرسه. مشخص کن دستیار چه ورودی‌هایی می‌گیرد، چه کمکی می‌کند، چه خروجی می‌دهد و چه اطلاعاتی نباید از کاربر بخواهد.", example: "دستیار تکلیف می‌تواند نام درس، زمان تحویل و مدت آزاد را بگیرد و یک فهرست اولویت‌بندی‌شده پیشنهاد دهد.", exercise: "برای دستیار خود نام، هدف، سه ورودی و شکل خروجی را بنویس و یک پرامپت کامل برای آن طراحی کن.", prompt: "به من کمک کن یک پروژه دستیار شخصی ساده طراحی کنم؛ مرحله‌به‌مرحله سؤال بپرس و در پایان طرح پروژه را خلاصه کن." }
+  ];
+  const current = catalog[Math.min(Math.max(lessonIndex, 0), catalog.length - 1)];
+  const [completed, setCompleted] = useState(() => localStorage.getItem("maharatino_lesson_" + lessonIndex + "_done") === "true");
+  const [answer, setAnswer] = useState(() => localStorage.getItem("maharatino_practice_" + lessonIndex) || "");
+  const [feedback, setFeedback] = useState("");
+  useEffect(() => {
+    setCompleted(localStorage.getItem("maharatino_lesson_" + lessonIndex + "_done") === "true");
+    setAnswer(localStorage.getItem("maharatino_practice_" + lessonIndex) || "");
+    setFeedback("");
+  }, [lessonIndex]);
+  const moveTo = (index: number) => { setLessonIndex(Math.max(0, Math.min(11, index))); };
+  const submitPractice = () => {
+    if (!answer.trim()) { setFeedback("اول پاسخ تمرینت را بنویس."); return; }
+    localStorage.setItem("maharatino_practice_" + lessonIndex, answer.trim());
+    setFeedback("پاسخت در همین مرورگر ذخیره شد.");
+  };
+  const completeLesson = () => {
+    localStorage.setItem("maharatino_lesson_" + lessonIndex + "_done", "true");
+    setCompleted(true);
+    setFeedback("آفرین! تکمیل این درس در همین مرورگر ثبت شد.");
+  };
+  return (
+    <>
+      <div className="lesson-topline">
+        <button className="back-link" onClick={() => go("course")}><Icon name="arrow" size={17} /> بازگشت به دوره</button>
+        <span>درس {lessonIndex + 1} از ۱۲</span>
+      </div>
+      <div className="lesson-layout">
+        <main className="lesson-main">
+          <div className="lesson-heading"><span className="eyebrow">بخش اول • آشنایی با هوش مصنوعی</span><h1>{current.title}</h1><p>{current.intro}</p></div>
+          {lessonIndex === 0 && <section className="lesson-video" style={{ margin: "20px 0", borderRadius: 16, overflow: "hidden", background: "#111827" }}>
+            <div style={{ padding: "12px 16px", color: "white", fontWeight: 700 }}>ویدیوی کوتاه: هوش مصنوعی برای نوجوانان</div>
+            <div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9" }}><iframe src="https://www.youtube-nocookie.com/embed/dCLiM01CtA4" title="هوش مصنوعی برای کودکان و نوجوانان - فیکولند" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0 }} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen loading="lazy" /></div>
+            <small style={{ display: "block", padding: "8px 14px", color: "#e5e7eb" }}>ویدیوی آموزشی از کانال فیکولند در YouTube</small>
+          </section>}
+          <article className="lesson-note">
+            <div className="note-icon"><Icon name="book" /></div>
+            <div><strong>{current.heading}</strong><p>{current.body}</p><p><b>مثال:</b> {current.example}</p></div>
+          </article>
+          <article className="practice-card">
+            <div className="practice-head"><span className="practice-number">تمرین {lessonIndex + 1}</span><span>۲ امتیاز تجربه</span></div>
+            <h2>حالا نوبت توست!</h2>
+            <p>{current.exercise}</p>
+            <textarea value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="پاسخت را اینجا بنویس..." />
+            <div className="practice-footer"><small>{answer.length} کاراکتر</small><Button variant="secondary" onClick={() => setAnswer(current.prompt)}>دیدن نمونه درخواست</Button><Button onClick={submitPractice}>ثبت پاسخ تمرین</Button></div>
+            {feedback && <p className="practice-feedback" role="status">{feedback}</p>}
+          </article>
+          <div className="lesson-actions" style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            <Button variant="secondary" disabled={lessonIndex === 0} onClick={() => moveTo(lessonIndex - 1)}>درس قبلی</Button>
+            <Button variant="secondary" disabled={lessonIndex === 11} onClick={() => moveTo(lessonIndex + 1)}>درس بعدی</Button>
+            <Button icon={completed ? "check" : "check"} onClick={completeLesson}>{completed ? "درس تکمیل شده" : "تکمیل درس"}</Button>
+          </div>
+          <Button variant="secondary" className="full" onClick={() => setFeedback("برای تمرین بیشتر، این درخواست را می‌توانی در همیار مهارتینو وارد کنی: " + current.prompt)}>درخواست تمرین بیشتر از هوش مصنوعی</Button>
+        </main>
+        <aside className="lesson-sidebar">
+          <span className="eyebrow">این درس</span>
+          {["آموزش اختصاصی", ...(lessonIndex === 0 ? ["ویدیوی کوتاه"] : []), "تمرین عملی"].map((item, i) => <div className="done" key={item}><span><Icon name="check" size={15} /></span><strong>{item}</strong></div>)}
+          <div className="xp-box"><Icon name="star" /><span><strong>+۱۰ امتیاز</strong><small>با تکمیل این درس</small></span></div>
+        </aside>
+      </div>
+    </>
+  );
+}'''
+lesson_pattern = r'function Lesson\(\{ go, lessonIndex, setLessonIndex \}: \{[\s\S]*?\n\}\n\nfunction '
+if len(re.findall(lesson_pattern, source)) != 1:
+    raise SystemExit("Lesson component was not found exactly once")
+source = re.sub(lesson_pattern, lambda m: lesson_replacement + "\n\nfunction ", source, count=1)
+
+replace_once(
+    '    if (page === "course") return <CourseDetail go={go} />;',
+    '    if (page === "course") return <CourseDetail go={go} setLessonIndex={setLessonIndex} />;',
+    "Connect course lesson selection to App state",
+)
+
 path.write_text(source, encoding="utf-8")
-print("Maharatino MVP behavior patch applied.")
+print("Maharatino: 12 unique lessons, lesson navigation, first-lesson video and practice content applied.")
