@@ -3,7 +3,7 @@ from pathlib import Path
 path = Path("app/src/App.tsx")
 source = path.read_text(encoding="utf-8")
 
-auth_note = '<small className="demo-mode-note">این نسخه برای ارائه و آزمایش است؛ ثبت‌نام و ورود واقعی هنوز به سامانه حساب کاربری متصل نیست.</small>'
+auth_note = '<p>به مهارتینو خوش اومدی! اینجا می‌تونی مهارت‌های دیجیتال و هوش مصنوعی رو قدم‌به‌قدم یاد بگیری.</p>'
 auth_brand = '<div aria-label="مهارتینو" style={{ margin: "0 0 16px", color: "#6847d9", fontSize: 28, fontWeight: 900, letterSpacing: "-1px" }}>مهارتینو</div>\n          ' + auth_note
 if source.count(auth_note) != 1:
     raise SystemExit(f"Auth brand anchor expected once, found {source.count(auth_note)}")
