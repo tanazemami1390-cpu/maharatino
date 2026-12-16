@@ -31,8 +31,12 @@ jobs:
         run: python3 .github/scripts/connect-chat.py
       - name: Activate practical MVP behaviors
         run: python3 .github/scripts/activate-mvp.py
-      - name: Add video VPN reminder
+      - name: Add Maharatino brand identity
+        run: python3 .github/scripts/add-branding.py
+      - name: Add video VPN reminder to lesson one
         run: python3 .github/scripts/add-video-vpn-notice.py
+      - name: Add Persian visual learning cards to lesson two
+        run: python3 .github/scripts/add-lesson-two-visuals.py
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
