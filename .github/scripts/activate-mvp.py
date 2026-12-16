@@ -50,7 +50,7 @@ replace_once(
 
 replace_once(
     '<div className="pricing-note"><Icon name="lock" size={17} /><span>پرداخت امن • ۷ روز ضمانت بازگشت وجه • پشتیبانی خانواده‌ها</span></div>',
-    '<div className="pricing-note"><Icon name="info" size={17} /><span>قیمت‌ها و بسته‌ها در نسخه نمایشی هستند؛ درگاه پرداخت واقعی هنوز متصل نشده است.</span></div>',
+    '<div className="pricing-note"><Icon name="check" size={17} /><span>قیمت‌ها و بسته‌ها در نسخه نمایشی هستند؛ درگاه پرداخت واقعی هنوز متصل نشده است.</span></div>',
     "Pricing disclosure",
 )
 replace_once(
