@@ -122,5 +122,10 @@ replace_once(
 source = source.replace("ورود سریع به نسخه آزمایشی", "ورود")
 source = source.replace("ورود سریع به نسخه آزمایشی مهارتینو", "ورود")
 
+# Demo mode: remove plan-based lock badges from navigation items as well.
+import re
+source = re.sub(r'((?:locked|isLocked)\\s*:\\s*)(?:plan\\s*===\\s*["\\']bronze["\\']|plan\\s*!==\\s*["\\']gold["\\'])', r'\\1false', source, flags=re.IGNORECASE)
+source = re.sub(r'((?:locked|isLocked)\\s*:\\s*)plan\\s*[^,}]+', r'\\1false', source, flags=re.IGNORECASE)
+
 path.write_text(source, encoding="utf-8")
 print("Maharatino MVP behavior patch applied.")
