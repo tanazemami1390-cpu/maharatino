@@ -17,6 +17,33 @@ replace_once(
 )
 
 replace_once(
+    '  const [parentApproved, setParentApproved] = useState(false);\n  const submit = (event: FormEvent) => {\n    event.preventDefault();\n    onEnter();\n  };',
+    '  const [parentApproved, setParentApproved] = useState(false);\n  const [authError, setAuthError] = useState("");\n  const submit = (event: FormEvent<HTMLFormElement>) => {\n    event.preventDefault();\n    const formData = new FormData(event.currentTarget);\n    const normalizeDigits = (value: string) => value.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));\n    let phone = normalizeDigits(String(formData.get("phone") || "")).replace(/[\\s()-]/g, "");\n    const password = normalizeDigits(String(formData.get("password") || "")).trim();\n    if (phone.startsWith("+98")) phone = "0" + phone.slice(3);\n    else if (phone.startsWith("0098")) phone = "0" + phone.slice(4);\n    if (!/^09[0-9]{9}$/.test(phone)) { setAuthError("شماره موبایل معتبر نیست؛ شماره باید ۱۱ رقم و با ۰۹ شروع شود."); return; }\n    if (!/^[0-9]{6,}$/.test(password)) { setAuthError("رمز عبور باید فقط شامل عدد و حداقل ۶ رقم باشد."); return; }\n    setAuthError("");\n    onEnter();\n  };',
+    "Validate mobile number and six-digit numeric password",
+)
+
+replace_once(
+    '<input required inputMode="numeric" placeholder="۰۹۱۲ ۱۲۳ ۴۵۶۷" />',
+    '<input required name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={16} placeholder="۰۹۱۲ ۱۲۳ ۴۵۶۷" />',
+    "Name and configure mobile input",
+)
+replace_once(
+    '<input required type="password" placeholder="حداقل ۶ کاراکتر" />',
+    '<input required name="password" type="password" inputMode="numeric" autoComplete={signup ? "new-password" : "current-password"} placeholder="حداقل ۶ رقم" />',
+    "Name and configure password input",
+)
+replace_once(
+    '          <Button type="submit" icon="arrow" className="full">{signup ? "ساخت حساب و شروع" : "ورود به مهارتینو"}</Button>',
+    '          {authError && <p className="auth-error" role="alert">{authError}</p>}\n          <Button type="submit" icon="arrow" className="full">{signup ? "ساخت حساب آزمایشی" : "ورود"}</Button>',
+    "Show validation errors and clarify demo action",
+)
+replace_once(
+    '          <button type="button" className="demo-link" onClick={onEnter}>ورود سریع به نسخه نمایشی</button>',
+    '',
+    "Remove validation bypass",
+)
+
+replace_once(
     '<p>{signup ? "فقط چند قدم تا شروع یادگیری فاصله داری." : "وارد شو و مسیر یادگیریت رو ادامه بده."}</p>',
     '<p>{signup ? "فقط چند قدم تا شروع مسیر آزمایشی یادگیری فاصله داری." : "برای مشاهده امکانات، وارد نسخه آزمایشی مهارتینو شو."}</p><small className="demo-mode-note">این نسخه برای ارائه و آزمایش است؛ ثبت‌نام و ورود واقعی هنوز به سامانه حساب کاربری متصل نیست.</small>',
     "Auth demo disclosure",
